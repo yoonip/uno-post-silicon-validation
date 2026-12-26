@@ -452,7 +452,7 @@ def build_html(root: Path) -> str:
     <tr>
       <td>6-Pass 비트 단위 SRAM March C- (10회 반복)</td>
       <td>512 B (4,096 6T 비트셀) 오류 0건, 평균 {s2['mean_bist_duration_us']:,.1f} µs</td>
-      <td>6단계 $10N$ 비트 전이 무결성 및 스택 여유 {s2['min_stack_headroom_bytes']} B</td>
+      <td>6단계 10N 비트 전이 무결성 및 스택 여유 {s2['min_stack_headroom_bytes']} B</td>
       <td><strong>PASS</strong></td>
     </tr>
     <tr>
@@ -537,7 +537,7 @@ def build_html(root: Path) -> str:
 
 <h3>5.1 2-FF GPIO 동기화기 파이프라인 지연과 <code>ICP1</code> 하드웨어 타임스탬프 면역성 (Stage 03)</h3>
 <p>
-  인라인 어셈블리로 <code>OUT PORTB, hi</code> 직후 매 클록 사이클(<code>62.5 ns</code> 간격)마다 연속 <code>IN r_n, PINB</code>를 실행한 결과, <code>t+0</code> 사이클에서는 패드 신호가 2단 메타스태빌리티 방지 플립플롭(2-FF Synchronizer)을 통과하기 전이므로 <strong><code>PINB0 = {s3['gpio_2ff_synchronizer_pb0']['t0_cycles']}</code></strong>이 읽히고 이후 <strong><code>t+1={s3['gpio_2ff_synchronizer_pb0']['t1_cycles']}</code>, <code>t+2={s3['gpio_2ff_synchronizer_pb0']['t2_cycles']}</code></strong>로 전이됨을 단일 사이클 정밀도로 입증했습니다. 또한 37 µs 주기의 비동기 Timer0 인터럽트 경합 폭주(Contention Storm) 조건에서 소프트웨어 ISR 진입 시각(<code>TCNT1_isr</code>)은 큰 테일 지터(최대 <code>{s3['contention']['sw_isr_entry_max_ns']:.1f} ns</code>)를 겪는 반면, 하드웨어 <code>ICP1</code> 캡처 레지스터(<code>ICR1</code>)는 인터럽트 마스킹과 무관하게 결정론적 에지 시각을 보존함을 실증했습니다.
+  인라인 어셈블리로 <code>OUT PORTB, hi</code> 직후 매 클록 사이클(<code>62.5 ns</code> 간격)마다 연속 <code>IN r_n, PINB</code>를 실행한 결과, <code>t+0</code> 사이클에서는 패드 신호가 2단 메타스태빌리티 방지 플립플롭(2-FF Synchronizer)을 통과하기 전이므로 <strong><code>PINB0 = {s3['gpio_2ff_synchronizer_pb0']['t0_cycles']}</code></strong>이 읽히고 이후 <strong><code>t+1={s3['gpio_2ff_synchronizer_pb0']['t1_cycles']}</code>, <code>t+2={s3['gpio_2ff_synchronizer_pb0']['t2_cycles']}</code></strong>로 전이됨을 단일 사이클 정밀도로 입증했습니다. 또한 11.5 µs 주기의 비동기 Timer0 인터럽트 경합 폭주(Contention Storm) 조건에서 소프트웨어 ISR 진입 시각(<code>TCNT1_isr</code>)은 큰 테일 지터(최대 <code>{s3['contention']['sw_isr_entry_max_ns']:.1f} ns</code>)를 겪는 반면, 하드웨어 <code>ICP1</code> 캡처 레지스터(<code>ICR1</code>)는 인터럽트 마스킹과 무관하게 에지 시각을 하드웨어 래치로 포착함을 실증했습니다.
 </p>
 
 <div class="fig-box">
@@ -557,7 +557,7 @@ def build_html(root: Path) -> str:
 
 <h3>5.3 하드웨어 워치독 데드락 고장 주입과 <code>.noinit</code> 사후 포렌식 및 C++ 1,000-Tx SLT (Stage 09 &amp; 10)</h3>
 <p>
-  실물 보드에 <code>PSV_CMD_INJECT_FAULT(tag=0x5A)</code>를 전송하여 의도적 무한 루프 데드락을 유발했습니다. 64 ms 후 1단계 워치독 인터럽트(<code>ISR_NAKED WDT_vect</code>)가 하드웨어 스택 최상단(<code>SP+1:SP+2</code>)에서 중단된 16비트 워드 PC(<code>{s9['interrupted_pc_word_hex']}</code> → 바이트 주소 <strong><code>{s9['interrupted_pc_byte_hex']}</code></strong>)와 <code>SP={s9['interrupted_sp_hex']}</code>, <code>SREG={s9['interrupted_sreg_hex']}</code>를 추출해 CRC-16으로 봉인한 뒤, 다음 64 ms에 2단계 실제 실리콘 리셋을 수행했습니다. 재부팅 후 복원된 블랙박스에서 <code>WDRF=1</code>(<code>merged_mcusr={s9['merged_reset_flags_hex']}</code>)과 부트 카운트 증가(<code>{s9['pre_fault_boot_count']} → {s9['post_fault_boot_count']}</code>)를 확인했고, <code>avr-addr2line</code>으로 디코딩한 결과 정확히 고장 주입 지점인 <strong><code>{html.escape(s9['avr_addr2line_symbolication'])}</code></strong>가 복원되었습니다.
+  실물 보드에 <code>PSV_CMD_INJECT_FAULT(tag=0x5A)</code>를 전송하여 의도적 무한 루프 데드락을 유발했습니다. 64 ms 후 1단계 워치독 인터럽트(<code>ISR_NAKED WDT_vect</code>)가 하드웨어 스택 최상단(<code>SP+1:SP+2</code>)에서 중단된 16비트 워드 PC(<code>{s9['interrupted_pc_word_hex']}</code> → 바이트 주소 <strong><code>{s9['interrupted_pc_byte_hex']}</code></strong>)와 <code>SP={s9['interrupted_sp_hex']}</code>, <code>SREG={s9['interrupted_sreg_hex']}</code>를 추출해 CRC-16으로 봉인한 뒤, 다음 64 ms에 2단계 실제 실리콘 리셋을 수행했습니다. 재부팅 후 복원된 블랙박스에서 1단계 워치독 트랩(<code>wdt_trap_count={s9['wdt_stage1_trap_count']}</code>, <code>optiboot_r2={s9['merged_reset_flags_hex']}</code>)과 부트 카운트 증가(<code>{s9['pre_fault_boot_count']} → {s9['post_fault_boot_count']}</code>)를 확인했고, <code>avr-addr2line</code>으로 디코딩한 결과 정확히 고장 주입 지점인 <strong><code>{html.escape(s9['avr_addr2line_symbolication'])}</code></strong>가 복원되었습니다.
 </p>
 
 <div class="fig-box">
